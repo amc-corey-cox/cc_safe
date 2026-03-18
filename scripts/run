@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run csafe against source files. Usage: ./scripts/run <source-files> [-- <flags>]
+# Example: ./scripts/run tests/fixtures/trivially_safe.c -- -xc -std=c11
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BUILD="$REPO_ROOT/build"
+
+"$REPO_ROOT/scripts/build"
+
+exec "$BUILD/csafe" "$@"

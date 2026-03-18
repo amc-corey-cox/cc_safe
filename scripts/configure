@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Run CMake configure. Pass extra args like: ./scripts/configure -DCSAFE_BUILD_TESTS=OFF
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DEV="$REPO_ROOT/dev"
+BUILD="$REPO_ROOT/build"
+
+mkdir -p "$BUILD"
+cd "$BUILD"
+
+# Find system Python to avoid pyenv/mise shim hangs during GTest configure
+PYTHON3=""
+for p in /usr/bin/python3 /usr/bin/python3.12 /usr/bin/python3.11 /usr/bin/python3.10; do
+    if [ -x "$p" ]; then
+        PYTHON3="$p"
+        break
+    fi
+done
+
+PYTHON_ARG=""
+if [ -n "$PYTHON3" ]; then
+    PYTHON_ARG="-DPython3_EXECUTABLE=$PYTHON3"
+fi
+
+"$DEV/cmake/bin/cmake" \
+    -DLLVM_DIR="$DEV/llvm/lib/cmake/llvm" \
+    -DClang_DIR="$DEV/llvm/lib/cmake/clang" \
+    -DCSAFE_BUILD_TESTS=ON \
+    $PYTHON_ARG \
+    "$@" \
+    "$REPO_ROOT"

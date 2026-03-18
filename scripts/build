@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Build csafe (and tests if configured). Runs configure first if needed.
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BUILD="$REPO_ROOT/build"
+
+if [ ! -f "$BUILD/Makefile" ]; then
+    "$REPO_ROOT/scripts/configure"
+fi
+
+make -C "$BUILD" -j"$(nproc)"

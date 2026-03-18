@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run unit tests. Builds first if needed.
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BUILD="$REPO_ROOT/build"
+
+"$REPO_ROOT/scripts/build"
+
+cd "$BUILD"
+"$REPO_ROOT/dev/cmake/bin/ctest" --output-on-failure "$@"

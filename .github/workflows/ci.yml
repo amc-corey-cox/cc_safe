@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ make curl
+
+      - name: Set up dev toolchain
+        run: ./dev-setup.sh
+
+      - name: Configure
+        run: |
+          mkdir -p build && cd build
+          ../dev/cmake/bin/cmake \
+            -DLLVM_DIR=../dev/llvm/lib/cmake/llvm \
+            -DClang_DIR=../dev/llvm/lib/cmake/clang \
+            -DCSAFE_BUILD_TESTS=ON \
+            ..
+
+      - name: Build
+        run: make -C build -j$(nproc)
+
+      - name: Test
+        run: cd build && ctest --output-on-failure
+
+      - name: Smoke test
+        run: |
+          cd build
+          ./csafe ../tests/fixtures/trivially_safe.c -- -xc -std=c11
+          ./csafe ../tests/fixtures/single_deref.c -- -xc -std=c11
+          ./csafe ../tests/fixtures/callee_propagation.c -- -xc -std=c11
+          ./csafe ../tests/fixtures/trivially_safe.c --json=report.json -- -xc -std=c11
+          cat report.json | python3 -m json.tool > /dev/null
