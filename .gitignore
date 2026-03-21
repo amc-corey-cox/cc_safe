@@ -13,6 +13,10 @@ build/
 .cache/
 compile_commands.json
 
+# Local config
+.mise.local.toml
+.claude/
+
 # OS
 .DS_Store
 Thumbs.db
